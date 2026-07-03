@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Russian A1 Learning Line</title>
-<meta name="description" content="A metro-map style roadmap for learning Russian A1 — 14 stations from the Cyrillic alphabet to the exam, each with curated free and paid resources.">
+<meta name="description" content="A metro-map style roadmap for learning Russian A1 — 14 stations from the Cyrillic alphabet to the exam, each with vetted free videos, websites and tools.">
 <meta property="og:title" content="The Russian A1 Line">
-<meta property="og:description" content="A metro-map roadmap for learning Russian A1, with curated free and paid resources per station.">
+<meta property="og:description" content="A metro-map roadmap for learning Russian A1, with vetted free resources per station.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23D0273A'/%3E%3Ccircle cx='50' cy='50' r='22' fill='none' stroke='%23F7F3EC' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,9 @@
     --done:#2E7D4F;
     --free:#2E7D4F;
     --paid:#B0791A;
+    --cat-video:#C0392B;
+    --cat-website:#2E7D4F;
+    --cat-tool:#2C5F8A;
   }
   *{box-sizing:border-box;}
   body{
@@ -82,17 +85,7 @@
   }
 
   .line-wrap{position:relative;margin-top:40px;}
-  .spine{
-    position:absolute;top:0;bottom:0;
-    right:calc(50% - 2px);width:4px;
-    background:var(--line);border-radius:2px;
-    z-index:0;
-  }
-  .spine-fill{
-    position:absolute;right:0;top:0;width:100%;
-    background:linear-gradient(180deg,var(--red),var(--red-dark));
-    border-radius:2px;transition:height .5s ease;
-  }
+  #roadSvg{position:absolute;top:0;left:0;z-index:0;pointer-events:none;overflow:visible;}
 
   .station{
     position:relative;z-index:1;
@@ -115,7 +108,8 @@
   .node.done{border-color:var(--done);background:var(--done);}
   .node.current{border-color:var(--red);box-shadow:0 0 0 6px rgba(208,39,58,.15);}
   .node svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;opacity:0;transition:opacity .2s;}
-  .node.done svg{opacity:1;}
+  .node.done svg{opacity:1;animation:checkPop .3s ease;}
+  @keyframes checkPop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
 
   .card-col{width:50%;padding:0 18px;}
   .card{
@@ -138,16 +132,33 @@
   .ru-title{font-family:'Unbounded',sans-serif;font-weight:600;font-size:16px;margin:2px 0 2px;}
   .en-title{font-size:13px;color:var(--steel);margin:0 0 6px;}
   .status-tag{display:inline-block;font-size:11px;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:10px;margin-top:4px;}
-  .status-tag.done{background:rgba(46,125,79,.12);color:var(--done);}
+  .status-tag.done{background:rgba(46,125,79,.12);color:var(--done);animation:tagPop .3s ease;}
   .status-tag.pending{background:rgba(91,100,114,.1);color:var(--steel);}
+  @keyframes tagPop{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
 
-  .details{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
-  .details.open{display:block;}
+  .details{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .32s ease;
+    overflow:hidden;
+  }
+  .details.open{grid-template-rows:1fr;}
+  .details-inner{
+    min-height:0;
+    overflow:hidden;
+    padding-top:12px;
+    margin-top:12px;
+    border-top:1px dashed var(--line);
+    opacity:0;
+    transition:opacity .28s ease .05s;
+  }
+  .details.open .details-inner{opacity:1;}
   .details ul.topics{margin:0 0 12px;padding:0;list-style:none;}
   .details ul.topics li{font-size:13px;color:var(--ink);margin-bottom:6px;display:flex;gap:8px;align-items:flex-start;}
   .details ul.topics li::before{content:"—";color:var(--gold);flex-shrink:0;}
 
   .res-heading{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:10px 0 6px;}
+
   .res-list{list-style:none;margin:0 0 10px;padding:0;}
   .res-item{
     display:flex;align-items:center;gap:8px;
@@ -161,8 +172,9 @@
     font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
     padding:2px 7px;border-radius:8px;flex-shrink:0;white-space:nowrap;
   }
-  .badge.free{background:rgba(46,125,79,.12);color:var(--free);}
-  .badge.paid{background:rgba(176,121,26,.14);color:var(--paid);}
+  .badge.video{background:rgba(192,57,43,.12);color:var(--cat-video);}
+  .badge.website{background:rgba(46,125,79,.12);color:var(--cat-website);}
+  .badge.tool{background:rgba(44,95,138,.12);color:var(--cat-tool);}
   .res-item.hidden{display:none;}
 
   .mark-btn{
@@ -172,14 +184,28 @@
     cursor:pointer;transition:all .2s;
   }
   .mark-btn:hover{background:var(--ink);color:#fff;}
+  .mark-btn:active{transform:scale(.97);}
   .mark-btn.done{background:var(--done);border-color:var(--done);color:#fff;}
 
-  @media (max-width:640px){
+  @media (min-width:781px){
+    .station.right .node{transform:translateX(44px);}
+    .station.left .node{transform:translateX(-44px);}
+  }
+
+  @media (max-width:780px){
     .spine{right:20px;}
     .node-col{width:auto;justify-content:flex-start;order:1;}
     .card-col{width:auto;order:2;flex:1;}
     .station,.station.right{flex-direction:row;padding-right:2px;}
     .card,.station.left .card,.station.right .card{margin:10px 0 0 0;text-align:left;max-width:none;}
+  }
+
+  @media (max-width:420px){
+    .wrap{padding:24px 14px 80px;}
+    .platform{padding:12px 14px;flex-wrap:wrap;gap:8px;}
+    .track{order:3;flex-basis:100%;margin:4px 0 0;}
+    .filter-row{gap:6px;}
+    .filter-btn{padding:6px 12px;font-size:11px;}
   }
 
   footer{text-align:center;margin-top:50px;color:var(--steel);font-size:12px;}
@@ -201,7 +227,7 @@
   <header>
     <span class="kicker">MOSCOW · A1 LINE</span>
     <h1>The Russian <span>A1</span> Line</h1>
-    <p class="sub">A metro-style route from the Cyrillic alphabet to the A1 exam — tap any station for a curated shortlist of resources, free and paid.</p>
+    <p class="sub">A metro-style route from the Cyrillic alphabet to the A1 exam — every station comes with a vetted, 100% free shortlist of videos, websites and tools.</p>
   </header>
 
   <div class="platform">
@@ -217,14 +243,15 @@
   </div>
 
   <div class="filter-row">
-    <button class="filter-btn active" data-filter="all">All resources</button>
-    <button class="filter-btn" data-filter="free">Free only</button>
-    <button class="filter-btn" data-filter="paid">Paid only</button>
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="video">Videos</button>
+    <button class="filter-btn" data-filter="website">Websites</button>
+    <button class="filter-btn" data-filter="tool">Tools</button>
   </div>
-  <div class="filter-hint">Open any station, then pick what fits your budget</div>
+  <div class="filter-hint">Every resource below is free — filter by the format you learn best from</div>
 
   <div class="line-wrap">
-    <div class="spine"><div class="spine-fill" id="spineFill" style="height:0%"></div></div>
+    <svg id="roadSvg"></svg>
     <div id="stations"></div>
   </div>
 
@@ -240,102 +267,100 @@ const stations = [
 {code:"L1·01", ru:"Кириллица", en:"Cyrillic alphabet & pronunciation", milestone:true,
  items:["Memorize all 33 letters and their sounds","Tell apart look-alike letters (В/B, Р/P, Н/H)","Practice hard vs. soft consonants (ъ / ь)"],
  resources:[
-   {name:"Russian For Free — \"How to Read Russian\" (7-lesson course)", url:"https://www.russianforfree.com/lessons-how-to-read-in-russian-01.php", type:"free", note:"Letter-by-letter audio course, done in 1–2 days"},
-   {name:"RussianLessons.net — Lesson 1: Alphabet", url:"https://www.russianlessons.net/lessons/lesson1_main.php", type:"free", note:"Clear letter-by-letter breakdown with English sound equivalents"},
-   {name:"RussianPod101 — Absolute Beginner Pathway", url:"https://www.russianpod101.com", type:"paid", note:"~$4–23/mo · video + audio lessons, huge library"},
-   {name:"Pimsleur Russian", url:"https://www.pimsleur.com", type:"paid", note:"Audio-first, strong for pronunciation drilling"}
+   {name:"Be Fluent in Russian — \"Russian Alphabet for Beginners: Easy Guide!\"", url:"https://www.youtube.com/watch?v=WdZlfU9W-z0", cat:"video", note:"Single-sitting overview of all 33 letters, in English"},
+   {name:"LearnRussianFree.com — Alphabet", url:"https://learnrussianfree.com/alphabet/", cat:"website", note:"Audio for every letter, color-coded by difficulty, built-in quiz"},
+   {name:"Alphabet Practice Worksheet — alphabetsymbol.com", url:"https://www.alphabetsymbol.com/russian-alphabet/worksheet/", cat:"website", note:"Direct printable/downloadable tracing worksheet, no signup needed"},
+   {name:"Quizlet — Russian Alphabet & Pronunciation", url:"https://quizlet.com/306926240/russian-alphabet-flash-cards/", cat:"tool", note:"33-term flashcard set, 4.7★ from 206 reviews, spaced-repetition Learn mode"}
  ]},
 {code:"L1·02", ru:"Приветствие", en:"Greetings & everyday phrases", milestone:false,
  items:["Здравствуйте / Привет — formal vs. informal greetings","Introductions: Как тебя зовут? / Меня зовут…","Thanks, apologies, and daily expressions"],
  resources:[
-   {name:"RussianLessons.net — Grammar & phrase lessons", url:"https://www.russianlessons.net", type:"free", note:"Free lesson series covering everyday phrases"},
-   {name:"Russian For Free — full beginner course", url:"https://www.russianforfree.com", type:"free", note:"Dialogue-based lessons with audio"},
-   {name:"italki — book a tutor", url:"https://www.italki.com", type:"paid", note:"Practice real greetings live with a native speaker"}
+   {name:"LearnRussianFree.com — Common Phrases & Greetings (video course)", url:"https://learnrussianfree.com/video-lessons/phrases/", cat:"video", note:"7-lesson video playlist built specifically for greetings & survival phrases, with on-screen text"},
+   {name:"RussianLessons.net — Lesson 3: Basic Russian Phrases", url:"https://www.russianlessons.net/lessons/lesson3_main.php", cat:"website", note:"Direct lesson page on greetings and introductions, with audio"}
  ]},
 {code:"L1·03", ru:"Существительное", en:"Nouns & grammatical gender", milestone:false,
  items:["Tell masculine, feminine and neuter apart","Regular plural formation for each gender","Common vocabulary sorted by gender"],
  resources:[
-   {name:"RussianLessons.net — Grammar: Nouns", url:"https://www.russianlessons.net/grammar", type:"free", note:"Gender rules with tables and examples"},
-   {name:"Lingodeer", url:"https://www.lingodeer.com", type:"paid", note:"Structured beginner course, good at drilling gender patterns"}
+   {name:"Be Fluent in Russian — \"Everything you MUST know about gender of nouns\"", url:"https://www.youtube.com/watch?v=RGOKiH3TeXw", cat:"video", note:"Direct, focused explanation with a practice link"},
+   {name:"LearnRussianFree.com — Noun Gender", url:"https://learnrussianfree.com/grammar/noun-gender/", cat:"website", note:"Covers the -ь problem and exceptions, with audio and a tiered quiz"},
+   {name:"RussianLessons.net — Gender in Russian", url:"https://www.russianlessons.net/grammar/nouns_gender.php", cat:"website", note:"Short, plain-English reference page with exception lists"}
  ]},
 {code:"L1·04", ru:"Числа и время", en:"Numbers & time", milestone:false,
  items:["Numbers 1–100","Asking the time: Который час?","Days of the week and months"],
  resources:[
-   {name:"RussianLessons.net — Numbers & time", url:"https://www.russianlessons.net/grammar", type:"free", note:"Free grammar pages with examples"},
-   {name:"RussianPod101 — vocabulary lists", url:"https://www.russianpod101.com", type:"paid", note:"Themed audio vocab lists with native pronunciation"}
+   {name:"LearnRussianFree.com — Numbers Vocabulary", url:"https://learnrussianfree.com/vocabulary/numbers/", cat:"website", note:"115 number words with audio, stress marks, and a quiz"},
+   {name:"LearnRussianFree.com — Time & Calendar Vocabulary", url:"https://learnrussianfree.com/vocabulary/time/", cat:"website", note:"56 words covering days, months, seasons and clock time, with audio and a quiz"}
  ]},
 {code:"L1·05", ru:"Глагол: настоящее", en:"Present tense verb conjugation", milestone:false,
  items:["First and second conjugation groups","Common verbs: пить / читать / говорить","Building a simple verb sentence"],
  resources:[
-   {name:"RussianLessons.net — Verb conjugation", url:"https://www.russianlessons.net/grammar", type:"free", note:"Conjugation tables for both verb groups"},
-   {name:"italki — conversation tutor", url:"https://www.italki.com", type:"paid", note:"Drill conjugation out loud with feedback"}
+   {name:"RussianLessons.net — Present Tense of the Verb", url:"https://www.russianlessons.net/grammar/verbs_present.php", cat:"website", note:"Both conjugation groups explained with full tables"},
+   {name:"Cooljugator — free Russian verb conjugator", url:"https://cooljugator.com/ru", cat:"tool", note:"Type any verb, get every tense and aspect conjugated instantly"},
+   {name:"MasterRussian — Verb Conjugation Dictionary", url:"https://masterrussian.com/verbs/conjugations.htm", cat:"website", note:"Hundreds of verbs pre-conjugated, with their aspectual pair shown"}
  ]},
 {code:"L1·06", ru:"Падежи: И / В", en:"Nominative & accusative cases", milestone:true,
  items:["Nominative as the dictionary form","Accusative with transitive verbs","Animate vs. inanimate nouns in declension"],
  resources:[
-   {name:"LearnRussianFree.com — Cases overview (Beginner tier)", url:"https://learnrussianfree.com/grammar/cases/", type:"free", note:"Tables, key prepositions, example sentences + quiz"},
-   {name:"RussianLessons.net — Case summary", url:"https://www.russianlessons.net/grammar/nouns_case_summary.php", type:"free", note:"Plain-English overview of all six cases"},
-   {name:"Grammar Hero (Olly Richards)", url:"https://grammarhero.com", type:"paid", note:"Learns grammar through stories rather than rule memorization"}
+   {name:"Basic Russian 1: Introduction to the Accusative Case", url:"https://www.youtube.com/watch?v=qaQQUQQ8mO0", cat:"video", note:"University-level video on the direct object and inanimate accusative endings"},
+   {name:"LearnRussianFree.com — Cases overview", url:"https://learnrussianfree.com/grammar/cases/", cat:"website", note:"Tables, key prepositions, example sentences + quiz, beginner tier"},
+   {name:"RussianLessons.net — Case summary", url:"https://www.russianlessons.net/grammar/nouns_case_summary.php", cat:"website", note:"Plain-English one-page overview of all six cases"}
  ]},
 {code:"L1·07", ru:"Родительный падеж", en:"Genitive case", milestone:false,
  items:["Used with negation: нет + genitive","Expressing possession and quantity","Common prepositions that require this case"],
  resources:[
-   {name:"RussianLessons.net — The Genitive Case", url:"https://www.russianlessons.net/grammar/nouns_genitive.php", type:"free", note:"Possession, negation, and ending patterns"},
-   {name:"Russian For Free — Genitive grammar", url:"https://www.russianforfree.com/grammar-of-russian-nouns-genitive.php", type:"free", note:"Nominative→genitive ending change tables"},
-   {name:"HackYourRussian — \"Genitive Case Made Easy\" guide", url:"https://hackyourrussian.com/russian-genitive-case/", type:"paid", note:"Step-by-step self-study book with audio and exercises"}
+   {name:"Amazing Russian — Genitive Case playlist", url:"https://www.youtube.com/playlist?list=PL9M6sOhyT_j-jh4FE0LbGzSsGKOc_6Ksi", cat:"video", note:"University-level, multi-part: singular, plural, negation, possession"},
+   {name:"RussianLessons.net — The Genitive Case", url:"https://www.russianlessons.net/grammar/nouns_genitive.php", cat:"website", note:"Possession, negation, and ending patterns explained"},
+   {name:"Russian For Free — Genitive grammar", url:"https://www.russianforfree.com/grammar-of-russian-nouns-genitive.php", cat:"website", note:"Nominative→genitive ending change tables"}
  ]},
 {code:"L1·08", ru:"Виды глагола", en:"Aspectual verb pairs", milestone:true,
  items:["Completed vs. incomplete action","Common pairs: делать/сделать, писать/написать","Using each aspect in past and future tense"],
  resources:[
-   {name:"RussianLessons.net — Verb Aspects", url:"https://www.russianlessons.net/grammar/verbs_aspect.php", type:"free", note:"Practical rules for choosing perfective vs. imperfective"},
-   {name:"Russian Aspect in Conversation (open textbook, Univ. of Kansas)", url:"https://opentext.ku.edu/russianaspect/", type:"free", note:"Free, in-depth open-access course on aspect"},
-   {name:"italki — dedicated aspect-drilling session", url:"https://www.italki.com", type:"paid", note:"Get corrected in real time on aspect choice"}
+   {name:"RussianLessons.net — Verb Aspects", url:"https://www.russianlessons.net/grammar/verbs_aspect.php", cat:"website", note:"Practical rules for choosing perfective vs. imperfective"},
+   {name:"Russian For Free — Verb Aspect (Lesson 11)", url:"https://www.russianforfree.com/lessons-russian-language-11.php", cat:"website", note:"Short, direct lesson with dialogues — much simpler than a full textbook"},
+   {name:"Cooljugator — free Russian verb conjugator", url:"https://cooljugator.com/ru", cat:"tool", note:"Shows the aspectual partner alongside every verb you look up"}
  ]},
 {code:"L1·09", ru:"Погода и быт", en:"Weather & daily-life vocabulary", milestone:false,
  items:["Describing Moscow's weather by season","Home and shopping vocabulary","Short dialogues about daily routine"],
  resources:[
-   {name:"Russian For Free — Texts with audio", url:"https://www.russianforfree.com/texts.php", type:"free", note:"Everyday-topic reading texts with audio"},
-   {name:"Lingua.com — Russian reading texts", url:"https://lingua.com/russian/reading/", type:"paid", note:"Some texts free, most themed everyday texts are premium"}
+   {name:"LearnRussianFree.com — Weather Vocabulary", url:"https://learnrussianfree.com/vocabulary/weather/", cat:"website", note:"62 words & phrases with audio, stress marks, and a quiz"}
  ]},
 {code:"L1·10", ru:"Предложный падеж", en:"Prepositional case", milestone:false,
  items:["Expressing location: где?","Talking about a topic: о чём?","в / на with the prepositional case"],
  resources:[
-   {name:"LearnRussianFree.com — Cases (Beginner tier)", url:"https://learnrussianfree.com/grammar/cases/", type:"free", note:"Covers nominative, accusative, prepositional first"},
-   {name:"italki — tutor session on в/на usage", url:"https://www.italki.com", type:"paid", note:"Get live correction on a genuinely tricky pair of prepositions"}
+   {name:"LearnRussianFree.com — Cases overview", url:"https://learnrussianfree.com/grammar/cases/", cat:"website", note:"Covers nominative, accusative and prepositional together first"},
+   {name:"RussianLessons.net — Case summary", url:"https://www.russianlessons.net/grammar/nouns_case_summary.php", cat:"website", note:"Quick side-by-side reference for в/на usage across cases"}
  ]},
 {code:"L1·11", ru:"Дательный и творительный", en:"Dative & instrumental cases", milestone:false,
  items:["Dative with verbs like нравиться","Expressing age with the dative","Instrumental for tool, means, or company"],
  resources:[
-   {name:"LearnRussianFree.com — Cases (Intermediate tier)", url:"https://learnrussianfree.com/grammar/cases/", type:"free", note:"Dative, genitive, instrumental covered together"},
-   {name:"RussianEnthusiast.com — Cases explained", url:"https://russianenthusiast.com/russian-grammar/russian-cases/", type:"free", note:"Examples for every case including instrumental"},
-   {name:"HackYourRussian — case guides", url:"https://hackyourrussian.com", type:"paid", note:"Self-study books per case, with audio and exercises"}
+   {name:"Amazing Russian — Dative Case playlist", url:"https://www.youtube.com/playlist?list=PL9M6sOhyT_j-tTiiu50UMvpeVPxybihwT", cat:"video", note:"University-level, multi-part playlist — covers dative only"},
+   {name:"Russian Instrumental Case (playlist)", url:"https://www.youtube.com/playlist?list=PLb5nZiuzvKAGujBz5FwYDqlGqV_Y499Se", cat:"video", note:"Separate playlist dedicated to the instrumental case specifically"},
+   {name:"LearnRussianFree.com — Cases overview", url:"https://learnrussianfree.com/grammar/cases/", cat:"website", note:"Dative and instrumental covered together, with audio and quiz"}
  ]},
 {code:"L1·12", ru:"Чтение", en:"Guided reading practice", milestone:false,
  items:["Simplified reading with audio support","Chekhov excerpts as a first step","Excerpt from Tolstoy's \"A Prisoner of the Caucasus\""],
  resources:[
-   {name:"EverydayRussianLanguage.com — Read & Listen", url:"https://everydayrussianlanguage.com/en/stories/", type:"free", note:"Chekhov excerpts with translation and audio"},
-   {name:"FluencyDrop — free A1 stories", url:"https://fluencydrop.com/stories/russian/a1", type:"free", note:"Graded A1 stories, readable free on the site"},
-   {name:"Lingualism — \"Level Up! Russian Stories\"", url:"https://lingualism.com/products/level-up-russian-stories-book-1", type:"paid", note:"Same stories at 4 CEFR levels (A1–B2) with audio"}
+   {name:"FluencyDrop — free Russian A1 stories", url:"https://fluencydrop.com/stories/russian/a1", cat:"website", note:"Graded specifically for A1, readable free on the site"},
+   {name:"EverydayRussianLanguage.com — Read & Listen", url:"https://everydayrussianlanguage.com/en/stories/", cat:"website", note:"Chekhov excerpts with translation and audio"}
  ]},
 {code:"L1·13", ru:"Разговор", en:"Speaking practice & oral prep", milestone:false,
  items:["Personal speaking script built from your own life in Moscow","Common Q&A patterns for the A1 oral exam","Recording and reviewing yourself"],
  resources:[
-   {name:"Tandem — language exchange app", url:"https://tandem.net", type:"free", note:"Free text/voice/video exchange with native speakers"},
-   {name:"HelloTalk — language exchange app", url:"https://www.hellotalk.com", type:"free", note:"Free tier is generous; built-in correction tools"},
-   {name:"italki — 1-on-1 tutor sessions", url:"https://www.italki.com", type:"paid", note:"Structured speaking practice with real feedback"}
+   {name:"Tandem — language exchange app", url:"https://tandem.net", cat:"tool", note:"Free text/voice/video exchange with native speakers"},
+   {name:"HelloTalk — language exchange app", url:"https://www.hellotalk.com", cat:"tool", note:"Free tier is generous; built-in correction tools"}
  ]},
 {code:"L1·14", ru:"Экзамен A1", en:"End of the line — the exam (TORFL/ТРКИ)", milestone:true,
  items:["Full review of the four core cases","A complete, timed practice exam","Spotting weak points before exam day"],
  resources:[
-   {name:"Class Central — free TORFL A1 course (SPbU)", url:"https://www.classcentral.com/course/xuetangx-test-of-russian-as-a-foreign-language-trki-a1-371866", type:"free", note:"Free official-style course covering all 5 exam sections"},
-   {name:"Russificate — free TORFL prep materials", url:"https://russianschoolrussificate.com/free-materials-for-self-preparation-for-the-torfl-test/", type:"free", note:"Downloadable practice materials by level"},
-   {name:"italki — exam-prep tutor", url:"https://www.italki.com", type:"paid", note:"Mock oral exam + writing feedback before test day"}
+   {name:"Class Central — free TORFL A1 course (SPbU)", url:"https://www.classcentral.com/course/xuetangx-test-of-russian-as-a-foreign-language-trki-a1-371866", cat:"website", note:"Free official-style course covering all 5 exam sections"},
+   {name:"Russificate — free TORFL prep materials", url:"https://russianschoolrussificate.com/free-materials-for-self-preparation-for-the-torfl-test/", cat:"website", note:"Downloadable practice materials by level"}
  ]},
 ];
 
 const STORAGE_KEY = 'ru-a1-roadmap-progress-en';
 let progress = {};
 let currentFilter = 'all';
+let openStations = new Set();
 
 function render(){
   const container = document.getElementById('stations');
@@ -364,11 +389,12 @@ function render(){
     card.className = 'card' + (isDone?' done':'') + (isCurrent?' current':'');
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-expanded', 'false');
+    const isOpen = openStations.has(i);
+    card.setAttribute('aria-expanded', String(isOpen));
 
     const resHtml = s.resources.map(r => `
-      <li class="res-item" data-type="${r.type}">
-        <span class="badge ${r.type}">${r.type === 'free' ? 'Free' : 'Paid'}</span>
+      <li class="res-item" data-type="${r.cat}">
+        <span class="badge ${r.cat}">${r.cat.charAt(0).toUpperCase() + r.cat.slice(1)}</span>
         <a href="${r.url}" target="_blank" rel="noopener">${r.name}<span class="note">${r.note}</span></a>
       </li>
     `).join('');
@@ -378,18 +404,21 @@ function render(){
       <div class="ru-title">${s.ru}</div>
       <div class="en-title">${s.en}</div>
       <span class="status-tag ${isDone?'done':'pending'}">${isDone?'Completed ✓':'Not done yet'}</span>
-      <div class="details" id="det-${i}">
-        <div class="res-heading">Topics</div>
-        <ul class="topics">${s.items.map(it=>`<li>${it}</li>`).join('')}</ul>
-        <div class="res-heading">Resources</div>
-        <ul class="res-list">${resHtml}</ul>
-        <button class="mark-btn ${isDone?'done':''}" data-code="${s.code}">${isDone?'Unmark as completed':'Mark station complete'}</button>
+      <div class="details${isOpen?' open':''}" id="det-${i}">
+        <div class="details-inner">
+          <div class="res-heading">Topics</div>
+          <ul class="topics">${s.items.map(it=>`<li>${it}</li>`).join('')}</ul>
+          <div class="res-heading">Resources</div>
+          <ul class="res-list">${resHtml}</ul>
+          <button class="mark-btn ${isDone?'done':''}" data-code="${s.code}">${isDone?'Unmark as completed':'Mark station complete'}</button>
+        </div>
       </div>
     `;
     const toggleDetails = ()=>{
       const det = document.getElementById('det-'+i);
       const nowOpen = det.classList.toggle('open');
       card.setAttribute('aria-expanded', String(nowOpen));
+      if(nowOpen){ openStations.add(i); } else { openStations.delete(i); }
     };
     card.addEventListener('click', (e)=>{
       if(e.target.closest('.mark-btn') || e.target.closest('a')) return;
@@ -419,8 +448,64 @@ function render(){
   document.getElementById('statText').textContent = `${doneCount} / ${stations.length}`;
   document.getElementById('pctText').textContent = `${pct}%`;
   document.getElementById('trackFill').style.width = pct+'%';
-  document.getElementById('spineFill').style.height = pct+'%';
+
+  requestAnimationFrame(()=>requestAnimationFrame(drawRoad));
 }
+
+function drawRoad(){
+  const wrap = document.querySelector('.line-wrap');
+  const svg = document.getElementById('roadSvg');
+  if(!wrap || !svg) return;
+  const wrapRect = wrap.getBoundingClientRect();
+  const nodeEls = Array.from(document.querySelectorAll('.node'));
+  if(nodeEls.length < 2 || wrapRect.width === 0){ svg.innerHTML=''; return; }
+
+  const pts = nodeEls.map(n=>{
+    const r = n.getBoundingClientRect();
+    return { x: r.left + r.width/2 - wrapRect.left, y: r.top + r.height/2 - wrapRect.top };
+  });
+
+  svg.setAttribute('width', wrapRect.width);
+  svg.setAttribute('height', wrapRect.height);
+  svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for(let idx=1; idx<pts.length; idx++){
+    const p0 = pts[idx-1], p1 = pts[idx];
+    const midY = (p0.y + p1.y)/2;
+    d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="roadGradDone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#D0273A"/>
+        <stop offset="100%" stop-color="#A11C2C"/>
+      </linearGradient>
+    </defs>
+    <path id="roadBase" d="${d}" fill="none" stroke="#E7DFD0" stroke-width="4" stroke-linecap="round"/>
+    <path id="roadDone" d="${d}" fill="none" stroke="url(#roadGradDone)" stroke-width="4" stroke-linecap="round"/>
+  `;
+
+  const donePath = document.getElementById('roadDone');
+  const total = donePath.getTotalLength();
+  const doneCount = Object.values(progress).filter(Boolean).length;
+  const revealLength = total * (doneCount / stations.length);
+  donePath.style.transition = 'stroke-dashoffset .5s ease';
+  donePath.style.strokeDasharray = total;
+  donePath.style.strokeDashoffset = total - revealLength;
+}
+
+let roadResizeTimer;
+window.addEventListener('resize', ()=>{
+  clearTimeout(roadResizeTimer);
+  roadResizeTimer = setTimeout(drawRoad, 120);
+});
+document.addEventListener('transitionend', (e)=>{
+  if(e.target.classList && e.target.classList.contains('details')){
+    drawRoad();
+  }
+});
 
 function applyFilter(){
   document.querySelectorAll('.res-item').forEach(item=>{
@@ -460,6 +545,10 @@ document.getElementById('resetBtn').addEventListener('click', async ()=>{
 });
 
 loadProgress();
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>drawRoad());
+}
+window.addEventListener('load', ()=>drawRoad());
 </script>
 </body>
 </html>
